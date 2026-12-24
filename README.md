@@ -179,7 +179,7 @@ Every error in this table has the same shape, and wrong values are named:
 
 **Time spent:** TODO
 
-**ChatGPT** helped me make the first plan before the timer started. That plan had PostgreSQL, Redis and five tables, and it already had the unique index that stops double booking. After the code was written, ChatGPT helped me review it and decide what to correct in this README.
+**ChatGPT** helped me make the first plan before the timer started. That plan had PostgreSQL, Redis and five tables, and it already had the unique index that stops double booking. After the code was written, ChatGPT helped me review it and decide what to correct in this README. It also helped me prepare prompts and instructions for Claude Code, including the ones for those corrections.
 
 **Claude Code (Claude Opus 5.6)** did most of the work. Before the timer started, it reviewed that plan and tried ideas in throwaway experiments, which led to this smaller design with SQLite and one table. Then it wrote the code, the tests and this README, ran the tests, and checked the finished project for mistakes.
 
