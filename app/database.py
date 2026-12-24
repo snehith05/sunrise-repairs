@@ -45,5 +45,8 @@ def open_database(path: Path) -> Engine:
         pool_size=40,  # FastAPI runs up to 40 handlers at once, and each needs a connection
         connect_args={"timeout": 30},  # seconds a write may wait for its turn
     )
-    Base.metadata.create_all(engine)
+    with engine.connect() as connection:
+        connection.exec_driver_sql("BEGIN IMMEDIATE")  # if several servers start together, one creates the table
+        Base.metadata.create_all(connection)
+        connection.commit()
     return engine
