@@ -2,13 +2,13 @@
 
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.responses import RedirectResponse
 
 from app import bookings
 from app.database import Booking, open_database
 from app.errors import add_error_handlers
-from app.schemas import BookingRequest, BookingResponse
+from app.schemas import BookingRequest, BookingResponse, IdempotencyKey
 
 DATABASE = Path(__file__).resolve().parent.parent / "sunrise.db"
 
@@ -23,8 +23,11 @@ def create_app(database: Path = DATABASE) -> FastAPI:
     # up the others.
 
     @app.post("/bookings", status_code=201, response_model=BookingResponse)
-    def book_a_slot(details: BookingRequest) -> Booking:
-        return bookings.book(engine, details)
+    def book_a_slot(details: BookingRequest, response: Response, idempotency_key: IdempotencyKey = None) -> Booking:
+        booking, is_new = bookings.book(engine, details, idempotency_key)
+        if not is_new:
+            response.status_code = 200  # a repeat: the booking they already have, nothing was created
+        return booking
 
     @app.get("/", include_in_schema=False)
     def home() -> RedirectResponse:

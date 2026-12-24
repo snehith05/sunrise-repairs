@@ -1,6 +1,18 @@
 """What callers send, and what they get back."""
 
+from typing import Annotated
+
+from fastapi import Header
 from pydantic import BaseModel, ConfigDict
+
+IdempotencyKey = Annotated[
+    str | None,
+    Header(
+        min_length=1,
+        max_length=200,
+        description="A random id the phone makes once per booking and sends again with every retry.",
+    ),
+]
 
 
 class BookingRequest(BaseModel):

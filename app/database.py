@@ -22,6 +22,7 @@ class Booking(Base):
     name: Mapped[str]
     phone: Mapped[str]
     status: Mapped[str]
+    idempotency_key: Mapped[str | None] = mapped_column(unique=True)
     created_at: Mapped[str]
     cancelled_at: Mapped[str | None]
 
