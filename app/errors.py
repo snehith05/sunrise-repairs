@@ -50,7 +50,8 @@ def add_error_handlers(app: FastAPI) -> None:
         if error.status_code == 400:  # the body could not even be read as text
             return answer(invalid_json())
         code = error.detail.lower().replace(" ", "_")  # "Not Found" becomes not_found
-        return answer(ApiError(error.status_code, code, f"{error.detail}. See /docs for what this API can do."), error.headers)
+        message = f"{error.detail}. See /docs for what this API can do."
+        return answer(ApiError(error.status_code, code, message), error.headers)
 
     @app.exception_handler(OperationalError)
     def database_busy(request: Request, error: OperationalError) -> JSONResponse:

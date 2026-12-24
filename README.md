@@ -97,13 +97,13 @@ curl -X DELETE http://127.0.0.1:8000/bookings/134c3588-2d36-4c3c-ad86-15e43bc7f0
 <summary>The same three requests in Windows PowerShell</summary>
 
 ```powershell
-Invoke-RestMethod "http://127.0.0.1:8000/slots?date=2027-02-15"
+Invoke-RestMethod "http://127.0.0.1:8000/slots?date=2027-02-15" | ConvertTo-Json
 
 $body = '{"slot": "2027-02-15T10:00", "service": "ac", "name": "Asha Test", "phone": "9000000001"}'
 $booking = Invoke-RestMethod "http://127.0.0.1:8000/bookings" -Method Post -ContentType "application/json" -Body $body
-$booking
+$booking | ConvertTo-Json
 
-Invoke-RestMethod "http://127.0.0.1:8000/bookings/$($booking.id)" -Method Delete
+Invoke-RestMethod "http://127.0.0.1:8000/bookings/$($booking.id)" -Method Delete | ConvertTo-Json
 ```
 
 </details>
