@@ -1,6 +1,6 @@
 # Sunrise Repairs booking API
 
-A small API for a made-up repair shop in Pune. Customers can list the free slots for a date, book one, and cancel. A slot is never sold twice, even when 20 requests for it arrive at the same moment.
+This is my Round 2 backend task for DoItForMe Inner Circle: a booking API for a made-up repair shop in Pune. You can list the free slots for a date, book one, and cancel it. A slot can't be sold twice, even when 20 requests for it arrive at the same moment.
 
 **Recording (2 to 3 minutes):** TODO: add the link
 
@@ -19,7 +19,7 @@ When the API is running, open http://127.0.0.1:8000 to try it in the browser, or
 
 ## The three actions
 
-The shop makes one visit at a time. Visits start every hour from 10:00 to 17:00, Monday to Saturday, in Pune time, and can be booked up to 90 days ahead. The brief left this open, so these hours are my choice.
+The shop makes one visit at a time. Visits start every hour from 10:00 to 17:00, Monday to Saturday, in Pune time, and can be booked up to 90 days ahead. The brief doesn't say what a slot is, so I went with these hours.
 
 The examples use Monday 15 February 2027. Any other working day in the next 90 days works too.
 
@@ -159,25 +159,23 @@ Every error has the same shape, and wrong values are named:
 
 ## What is missing
 
-- **No login.** Anyone who has a booking's id can cancel it. Ids are random, so they cannot be guessed by counting.
-- **No address.** A home visit needs one, but the brief asks only for service, name and phone. The shop would have to call.
-- **No view for the shop.** Staff cannot list the day's bookings through the API.
-- **One visit per slot,** even if the shop has two technicians.
-- **Fixed opening hours.** They are written in `app/slots.py`, and holidays cannot be marked.
-- **No moving a booking.** You cancel and book again.
-- **No confirmation message** by SMS or WhatsApp.
-- **Late repeats without a key.** If a repeat has no `Idempotency-Key` and arrives after the booking was cancelled, it books the slot again. With a key it does not.
-- **One server.** SQLite lets one request write at a time, which is plenty for one shop. Several servers would need a database such as PostgreSQL, which has the same kind of index.
-- **No limit on how many requests** one caller can send.
+- There is no login. Anyone who has a booking's id can cancel it. The ids are random, so nobody can guess them by counting.
+- There is no address. A home visit needs one, but the brief asks only for service, name and phone, so the shop would have to call.
+- The shop's staff can't see the day's bookings through the API.
+- Each slot takes one visit, even if the shop has two technicians.
+- The opening hours are fixed in `app/slots.py`, and holidays can't be marked.
+- You can't move a booking. You cancel it and book again.
+- There is no SMS or WhatsApp confirmation.
+- If a repeat has no `Idempotency-Key` and arrives after the booking was cancelled, it books the slot again. With a key it doesn't.
+- It runs on one server. SQLite lets one request write at a time, which is plenty for one shop. For several servers I would move to PostgreSQL, which has the same kind of index.
+- There is no limit on how many requests one caller can send.
 
 ## Time and AI use
 
-**Time spent:** TODO hours in total. Planning was on 23 December, before the timer started. The build was on 24 December.
+**Time:** TODO hours in total. I planned on 23 December, before starting the timer, and built it on 24 December in about 40 minutes with Claude Code.
 
-**AI tools:** I used Claude Code (Claude Opus 5.6) for most of this project.
+**AI:** I used Claude Code (Claude Opus 5.6) for most of this project. Before the timer started, it reviewed my first plan, which had PostgreSQL, Redis and five tables, and tried ideas in throwaway experiments. That led to this smaller design with SQLite and one table. Then it wrote the code, the tests and this README. It also ran the tests on Windows and Linux with Python 3.10, 3.12, 3.14 and 3.15, and put 16 bugs in on purpose to see whether the tests catch them. All of them were caught.
 
-- **Planning:** it reviewed my first plan, which had PostgreSQL, Redis and five tables, and tried out ideas in throwaway experiments. That led to this smaller design with SQLite and one table.
-- **Building:** it wrote the code, the tests and this README.
-- **Checking:** it ran the tests on Windows and Linux with Python 3.10, 3.12, 3.14 and 3.15, and put 16 bugs in on purpose to see whether the tests catch them. All of them were caught.
+**My part:** I brought the first plan, asked for it to be challenged before any code was written, went ahead with the smaller design, and kept the work to the rules of the brief.
 
-TODO: what I did myself, and any other AI tool I used
+**Other AI tools:** TODO
