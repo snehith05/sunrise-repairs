@@ -177,7 +177,7 @@ Every error in this table has the same shape, and wrong values are named:
 
 ## Time and AI use
 
-**Time spent:** approximately 5–6 hours
+**Time spent:** Approximately 5–6 hours
 
 **ChatGPT** helped me make the first plan before the timer started, and I discussed the architecture with it. That plan had PostgreSQL, Redis and five tables, and it already had the unique index that stops double booking. After the code was written, ChatGPT helped me review the implementation and this README, and decide what to correct. It also helped me prepare prompts and instructions for Claude Code, including the ones for those corrections.
 
@@ -185,4 +185,4 @@ Every error in this table has the same shape, and wrong values are named:
 
 **My part:** I directed the work, made the decisions and reviewed the output. I asked for the first plan to be challenged before any code was written, went ahead with the smaller design, kept the work to the rules of the brief, and decided the final scope and what to correct after the review.
 
-**Other AI tools:** none.
+**Other AI tools:** I used no AI tools other than ChatGPT and Claude Code (Claude Opus 5.6).
