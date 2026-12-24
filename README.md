@@ -114,11 +114,13 @@ Invoke-RestMethod "http://127.0.0.1:8000/bookings/$($booking.id)" -Method Delete
 
 **Where it is stopped:** in the database, by a unique index called `one_active_booking_per_slot` in [app/database.py](app/database.py). It allows one active booking per slot and ignores cancelled ones, so cancelling frees the slot.
 
-**Why it holds when requests arrive together:** the code never asks "is this slot free?" before booking, because another request could take the slot in between. It just tries to insert the booking. The database lets one write in at a time and checks the index as part of that write. The first request gets the slot, and every other one is refused with a `409`. The rule lives in the database, so it does not matter which thread or server process handles a request.
+**Why it holds when requests arrive together:** the code never asks "is this slot free?" before booking, because another request could take the slot in between. It just tries to insert the booking. SQLite has one write lock, so only one request can write at a time and the others wait. Checking the index is part of the write, so nothing can happen between the check and the booking. The first request to get the lock takes the slot, and that is not always the first one that arrived. Every other customer is refused with a `409`.
 
 **How the test proves it:** [tests/test_one_slot_one_booking.py](tests/test_one_slot_one_booking.py) sends 20 requests from 20 different customers to a running server. Starting them together is not enough, because some would finish before others begin. So the test stops each one just before its INSERT, waits until all 20 are there, and then releases them. One gets `201` and 19 get `409`.
 
 A second test removes the index and sends the same 20 requests. All 20 succeed. That shows the first test passes because of the index, and not by luck.
+
+**What the tests don't cover:** they run one server process, which handles the 20 requests in 20 threads. They don't test several server processes sharing one database. The index should hold there too, because it is in the database and not in the server's memory, but these tests don't prove it.
 
 To try this by hand, give every request a different name or phone. Identical requests count as repeats.
 
@@ -127,9 +129,9 @@ To try this by hand, give every request a different name or phone. Identical req
 The customer gets the same booking back, with `200` instead of `201`. There are two ways to recognise a repeat:
 
 - **With an `Idempotency-Key` header.** The phone makes one random key per booking and sends it again with every retry. The key is saved on the booking itself.
-- **Without one.** The same slot, service, name and phone count as a repeat while the booking is active.
+- **Without one, or with a new key.** The same slot, service, name and phone count as a repeat while the booking is active. So a retry is safe even if the phone sends no key, but the price is privacy: anyone who sends the same details gets the booking back too ([more below](#what-is-missing)).
 
-Both also work when 20 copies arrive at the same moment.
+The tests also send 20 copies at the same moment, with the same key and with no key. Each time there is one booking, and all 20 get it.
 
 ## What the caller gets back
 
@@ -145,7 +147,7 @@ Both also work when 20 copies arrive at the same moment.
 | The key was already used for a different booking | 422 | `idempotency_key_reused` |
 | The database is too busy to answer | 503 | `try_again` |
 
-Every error has the same shape, and wrong values are named:
+Every error in this table has the same shape, and wrong values are named:
 
 ```json
 {
@@ -161,15 +163,16 @@ Every error has the same shape, and wrong values are named:
 
 ## What is missing
 
-- There is no login. Anyone who has a booking's id can cancel it. The ids are random, so nobody can guess them by counting.
+- There is no login, so bookings are not private. If a stranger sends a customer's details, the API takes it for a repeat and returns the booking with its id, even if the customer used a key. With the id, they can cancel it. The exact name and phone number are enough, because the slot and service can be found by trying. I accepted this because the brief wants a repeat to return the same booking, and without a login the API can't tell the customer's phone from a stranger's. A real shop would need a login or a code sent by SMS.
 - There is no address. A home visit needs one, but the brief asks only for service, name and phone, so the shop would have to call.
 - The shop's staff can't see the day's bookings through the API.
 - Each slot takes one visit, even if the shop has two technicians.
 - The opening hours are fixed in `app/slots.py`, and holidays can't be marked.
+- A visit can still be cancelled after its time has passed.
 - You can't move a booking. You cancel it and book again.
 - There is no SMS or WhatsApp confirmation.
-- If a repeat has no `Idempotency-Key` and arrives after the booking was cancelled, it books the slot again. With a key it doesn't.
-- It runs on one server. SQLite lets one request write at a time, which is plenty for one shop. For several servers I would move to PostgreSQL, which has the same kind of index.
+- If a repeat has no `Idempotency-Key`, or a new one, and arrives after the booking was cancelled, it books the slot again. With the same key it doesn't.
+- It is built to run as one server. SQLite lets one request write at a time, so when many arrive together, some have to wait. For several servers I would move to PostgreSQL, which has the same kind of index. The code would need changes for that, and it has only been run with SQLite.
 - There is no limit on how many requests one caller can send.
 
 ## Time and AI use
