@@ -1,13 +1,13 @@
-"""Booking a slot. The rule against double booking is the index in database.py."""
+"""Booking and cancelling. The rule against double booking is the index in database.py."""
 
 from uuid import uuid4
 
-from sqlalchemy import Engine, select
+from sqlalchemy import Engine, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import slots
-from app.database import BOOKED, Booking
+from app.database import BOOKED, CANCELLED, Booking
 from app.errors import ApiError
 from app.schemas import BookingRequest
 
@@ -23,7 +23,7 @@ def book(engine: Engine, details: BookingRequest, key: str | None) -> tuple[Book
         id=str(uuid4()),
         status=BOOKED,
         idempotency_key=key,
-        created_at=slots.now().isoformat(timespec="seconds"),
+        created_at=timestamp(),
         **details.model_dump(),
     )
     with Session(engine, expire_on_commit=False) as session:
@@ -69,3 +69,28 @@ def find_original(session: Session, details: BookingRequest, key: str | None) ->
 
 def same_details(booking: Booking, details: BookingRequest) -> bool:
     return all(getattr(booking, field) == value for field, value in details.model_dump().items())
+
+
+def cancel(engine: Engine, booking_id: str) -> Booking:
+    """Cancel the booking. Its slot is free again straight away.
+
+    Nothing has to be done to the slot itself: a slot is free when no active
+    booking holds it. The UPDATE only touches a booking that is still active, so
+    cancelling again changes nothing and returns the same answer.
+    """
+    with Session(engine, expire_on_commit=False) as session:
+        session.execute(
+            update(Booking)
+            .where(Booking.id == booking_id, Booking.status == BOOKED)
+            .values(status=CANCELLED, cancelled_at=timestamp())
+        )
+        session.commit()
+        booking = session.get(Booking, booking_id)
+
+    if booking is None:
+        raise ApiError(404, "booking_not_found", "There is no booking with this id.")
+    return booking
+
+
+def timestamp() -> str:
+    return slots.now().isoformat(timespec="seconds")

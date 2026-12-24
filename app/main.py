@@ -29,6 +29,10 @@ def create_app(database: Path = DATABASE) -> FastAPI:
             response.status_code = 200  # a repeat: the booking they already have, nothing was created
         return booking
 
+    @app.delete("/bookings/{booking_id}", response_model=BookingResponse)
+    def cancel_a_booking(booking_id: str) -> Booking:
+        return bookings.cancel(engine, booking_id)
+
     @app.get("/", include_in_schema=False)
     def home() -> RedirectResponse:
         return RedirectResponse("/docs")

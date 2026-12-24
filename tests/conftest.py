@@ -34,7 +34,8 @@ def api(app):
         time.sleep(0.01)
     port = server.servers[0].sockets[0].getsockname()[1]  # port=0 means "any free port"
 
-    with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=60, trust_env=False) as client:
+    # verify=False only skips loading certificates (0.8 seconds per test). This is plain http.
+    with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=60, trust_env=False, verify=False) as client:
         yield client
 
     server.should_exit = True
