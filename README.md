@@ -1,6 +1,10 @@
 # Sunrise Repairs booking API
 
-Book a home repair visit. One slot is never sold twice.
+A small API for a made-up repair shop in Pune. Customers can list the free slots for a date, book one, and cancel. A slot is never sold twice, even when 20 requests for it arrive at the same moment.
+
+**Recording (2 to 3 minutes):** TODO: add the link
+
+## Run it
 
 You need Python 3.10 or newer. Nothing else.
 
@@ -9,4 +13,172 @@ You need Python 3.10 or newer. Nothing else.
 | Run the API | `python run.py` | `python3 run.py` |
 | Run the tests | `python run.py test` | `python3 run.py test` |
 
-The API starts on http://127.0.0.1:8000.
+The first run takes about a minute, because it installs the packages into a private `.venv` folder.
+
+When the API is running, open http://127.0.0.1:8000 to try it in the browser, or use the commands below. If port 8000 is busy, add `--port 8001`. Bookings are kept in `sunrise.db`. Delete that file to start with an empty diary.
+
+## The three actions
+
+The shop makes one visit at a time. Visits start every hour from 10:00 to 17:00, Monday to Saturday, in Pune time, and can be booked up to 90 days ahead. The brief left this open, so these hours are my choice.
+
+The examples use Monday 15 February 2027. Any other working day in the next 90 days works too.
+
+### 1. List the free slots for a date
+
+```bash
+curl "http://127.0.0.1:8000/slots?date=2027-02-15"
+```
+
+`200 OK`
+
+```json
+{
+  "date": "2027-02-15",
+  "closed": false,
+  "free_slots": [
+    "2027-02-15T10:00", "2027-02-15T11:00", "2027-02-15T12:00", "2027-02-15T13:00",
+    "2027-02-15T14:00", "2027-02-15T15:00", "2027-02-15T16:00", "2027-02-15T17:00"
+  ]
+}
+```
+
+### 2. Book a slot
+
+Send one of the slots from the list. The service is `ac`, `fridge`, `washing_machine` or `geyser`.
+
+```bash
+curl -X POST http://127.0.0.1:8000/bookings \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 7f9c2ba4-e88f-4a9d-8e07-3c1c1a3f5d10" \
+  -d '{"slot": "2027-02-15T10:00", "service": "ac", "name": "Asha Test", "phone": "9000000001"}'
+```
+
+`201 Created`
+
+```json
+{
+  "id": "134c3588-2d36-4c3c-ad86-15e43bc7f020",
+  "slot": "2027-02-15T10:00",
+  "service": "ac",
+  "name": "Asha Test",
+  "phone": "+919000000001",
+  "status": "BOOKED",
+  "created_at": "2026-12-24T10:30:30+05:30",
+  "cancelled_at": null
+}
+```
+
+Run the same command again and you get the same booking back, with `200 OK`. The `Idempotency-Key` header is optional ([more below](#when-the-same-booking-is-sent-twice)).
+
+### 3. Cancel a booking
+
+Use the `id` from your own booking.
+
+```bash
+curl -X DELETE http://127.0.0.1:8000/bookings/134c3588-2d36-4c3c-ad86-15e43bc7f020
+```
+
+`200 OK`
+
+```json
+{
+  "id": "134c3588-2d36-4c3c-ad86-15e43bc7f020",
+  "slot": "2027-02-15T10:00",
+  "service": "ac",
+  "name": "Asha Test",
+  "phone": "+919000000001",
+  "status": "CANCELLED",
+  "created_at": "2026-12-24T10:30:30+05:30",
+  "cancelled_at": "2026-12-24T10:30:32+05:30"
+}
+```
+
+<details>
+<summary>The same three requests in Windows PowerShell</summary>
+
+```powershell
+Invoke-RestMethod "http://127.0.0.1:8000/slots?date=2027-02-15"
+
+$body = '{"slot": "2027-02-15T10:00", "service": "ac", "name": "Asha Test", "phone": "9000000001"}'
+$booking = Invoke-RestMethod "http://127.0.0.1:8000/bookings" -Method Post -ContentType "application/json" -Body $body
+$booking
+
+Invoke-RestMethod "http://127.0.0.1:8000/bookings/$($booking.id)" -Method Delete
+```
+
+</details>
+
+## How one slot gets only one booking
+
+**Where it is stopped:** in the database, by a unique index called `one_active_booking_per_slot` in [app/database.py](app/database.py). It allows one active booking per slot and ignores cancelled ones, so cancelling frees the slot.
+
+**Why it holds when requests arrive together:** the code never asks "is this slot free?" before booking, because another request could take the slot in between. It just tries to insert the booking. The database lets one write in at a time and checks the index as part of that write. The first request gets the slot, and every other one is refused with a `409`. The rule lives in the database, so it does not matter which thread or server process handles a request.
+
+**How the test proves it:** [tests/test_one_slot_one_booking.py](tests/test_one_slot_one_booking.py) sends 20 requests from 20 different customers to a running server. Starting them together is not enough, because some would finish before others begin. So the test stops each one just before its INSERT, waits until all 20 are there, and then releases them. One gets `201` and 19 get `409`.
+
+A second test removes the index and sends the same 20 requests. All 20 succeed. That shows the first test passes because of the index, and not by luck.
+
+To try this by hand, give every request a different name or phone. Identical requests count as repeats.
+
+## When the same booking is sent twice
+
+The customer gets the same booking back, with `200` instead of `201`. There are two ways to recognise a repeat:
+
+- **With an `Idempotency-Key` header.** The phone makes one random key per booking and sends it again with every retry. The key is saved on the booking itself.
+- **Without one.** The same slot, service, name and phone count as a repeat while the booking is active.
+
+Both also work when 20 copies arrive at the same moment.
+
+## What the caller gets back
+
+| What happened | Status | `code` |
+|---|---|---|
+| The slot is booked | 201 | |
+| The same booking was sent again | 200 | |
+| The booking is cancelled, or was cancelled before | 200 | |
+| The body is not valid JSON | 400 | `invalid_json` |
+| There is no booking with this id | 404 | `booking_not_found` |
+| Someone else has the slot | 409 | `slot_taken` |
+| A value is missing or wrong, or the shop has no such slot | 422 | `invalid_input` |
+| The key was already used for a different booking | 422 | `idempotency_key_reused` |
+| The database is too busy to answer | 503 | `try_again` |
+
+Every error has the same shape, and wrong values are named:
+
+```json
+{
+  "error": {
+    "code": "invalid_input",
+    "message": "Some details are missing or not valid.",
+    "fields": {
+      "phone": "Send an Indian mobile number: 10 digits, starting with 6, 7, 8 or 9."
+    }
+  }
+}
+```
+
+## What is missing
+
+- **No login.** Anyone who has a booking's id can cancel it. Ids are random, so they cannot be guessed by counting.
+- **No address.** A home visit needs one, but the brief asks only for service, name and phone. The shop would have to call.
+- **No view for the shop.** Staff cannot list the day's bookings through the API.
+- **One visit per slot,** even if the shop has two technicians.
+- **Fixed opening hours.** They are written in `app/slots.py`, and holidays cannot be marked.
+- **No moving a booking.** You cancel and book again.
+- **No confirmation message** by SMS or WhatsApp.
+- **Late repeats without a key.** If a repeat has no `Idempotency-Key` and arrives after the booking was cancelled, it books the slot again. With a key it does not.
+- **One server.** SQLite lets one request write at a time, which is plenty for one shop. Several servers would need a database such as PostgreSQL, which has the same kind of index.
+- **No limit on how many requests** one caller can send.
+- **Not tried on a Mac.** It was tested on Windows 11 and Ubuntu, with Python 3.10, 3.12, 3.14 and 3.15.
+
+## Time and AI use
+
+**Time spent:** TODO hours in total. Planning was on 23 December, before the timer started. The build was on 24 December.
+
+**AI tools:** I used Claude Code (Claude Opus 5.6) for most of this project.
+
+- **Planning:** it reviewed my first plan, which had PostgreSQL, Redis and five tables, and tried out ideas in throwaway experiments. That led to this smaller design with SQLite and one table.
+- **Building:** it wrote the code, the tests and this README.
+- **Checking:** it ran the tests on the systems listed above, and put 16 bugs in on purpose to see whether the tests catch them. All of them were caught.
+
+TODO: what I did myself, and any other AI tool I used
