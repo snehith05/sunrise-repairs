@@ -1,5 +1,6 @@
 """Booking and cancelling. The rule against double booking is the index in database.py."""
 
+from datetime import date
 from uuid import uuid4
 
 from sqlalchemy import Engine, select, update
@@ -8,8 +9,20 @@ from sqlalchemy.orm import Session
 
 from app import slots
 from app.database import BOOKED, CANCELLED, Booking
-from app.errors import ApiError
+from app.errors import ApiError, invalid_input
 from app.schemas import BookingRequest
+
+
+def free_slots(engine: Engine, day: date) -> list[str]:
+    """The slots on this day that can still be booked."""
+    problem = slots.problem_with_day(day)
+    if problem is not None:
+        raise invalid_input(date=problem)
+
+    offered = [slot for slot in slots.slots_on(day) if not slots.has_started(slot)]
+    with Session(engine) as session:
+        taken = set(session.scalars(select(Booking.slot).where(Booking.status == BOOKED, Booking.slot.in_(offered))))
+    return [slot for slot in offered if slot not in taken]
 
 
 def book(engine: Engine, details: BookingRequest, key: str | None) -> tuple[Booking, bool]:
@@ -19,6 +32,7 @@ def book(engine: Engine, details: BookingRequest, key: str | None) -> tuple[Book
     could take the slot between the check and the INSERT. The INSERT is the
     check: the database accepts the first one and refuses the rest.
     """
+    problem = slots.problem_with_slot(details.slot)
     booking = Booking(
         id=str(uuid4()),
         status=BOOKED,
@@ -27,18 +41,22 @@ def book(engine: Engine, details: BookingRequest, key: str | None) -> tuple[Book
         **details.model_dump(),
     )
     with Session(engine, expire_on_commit=False) as session:
-        session.add(booking)
-        try:
-            session.commit()
-            return booking, True
-        except IntegrityError:
-            session.rollback()
+        if problem is None:
+            session.add(booking)
+            try:
+                session.commit()
+                return booking, True
+            except IntegrityError:
+                session.rollback()
 
-        # Refused. That is fine if this is a repeat of a booking they already have.
+        # Not booked. That is fine if this repeats a booking they already have,
+        # even when the repeat arrives after the visit has started.
         original = find_original(session, details, key)
         if original is not None:
             return original, False
 
+    if problem is not None:
+        raise invalid_input(slot=problem)
     raise ApiError(409, "slot_taken", "Someone else has this slot. Please pick another one.")
 
 

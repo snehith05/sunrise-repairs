@@ -18,13 +18,15 @@ def test_a_cancelled_slot_can_be_booked_by_someone_else(api, engine):
     assert active_bookings(engine) == [ravi.json()["id"]]
 
 
-def test_cancelling_twice_gives_the_same_answer(api):
+def test_cancelling_twice_gives_the_same_answer(api, set_time):
     booking = api.post("/bookings", json=details()).json()
     first = api.delete(f"/bookings/{booking['id']}")
+    set_time("2027-02-12T09:30")
     second = api.delete(f"/bookings/{booking['id']}")
 
     assert second.status_code == 200
     assert second.json() == first.json()
+    assert second.json()["cancelled_at"] == "2027-02-12T09:00:00+05:30"
 
 
 def test_a_late_second_cancel_does_not_touch_the_next_customer(api, engine):

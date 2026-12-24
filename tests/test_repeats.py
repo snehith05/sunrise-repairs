@@ -38,6 +38,16 @@ def test_a_repeat_with_a_new_key_still_returns_the_same_booking(api, engine):
     assert second.json() == first.json()
 
 
+@with_and_without_a_key
+def test_a_repeat_that_arrives_after_the_visit_started_still_works(api, set_time, headers):
+    first = api.post("/bookings", json=details(), headers=headers)
+    set_time("2027-02-15T10:01")
+    repeat = api.post("/bookings", json=details(), headers=headers)
+
+    assert repeat.status_code == 200
+    assert repeat.json() == first.json()
+
+
 def test_the_same_key_for_a_different_booking_is_refused(api, engine):
     api.post("/bookings", json=details(), headers=KEY)
     other = api.post("/bookings", json=details(slot="2027-02-15T11:00"), headers=KEY)

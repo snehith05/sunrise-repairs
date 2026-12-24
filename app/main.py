@@ -5,10 +5,10 @@ from pathlib import Path
 from fastapi import FastAPI, Response
 from fastapi.responses import RedirectResponse
 
-from app import bookings
+from app import bookings, slots
 from app.database import Booking, open_database
 from app.errors import add_error_handlers
-from app.schemas import BookingRequest, BookingResponse, IdempotencyKey
+from app.schemas import BookingRequest, BookingResponse, Date, FreeSlotsResponse, IdempotencyKey
 
 DATABASE = Path(__file__).resolve().parent.parent / "sunrise.db"
 
@@ -21,6 +21,10 @@ def create_app(database: Path = DATABASE) -> FastAPI:
     # The handlers below are plain "def", not "async def". FastAPI then runs each
     # one in its own thread, so a request waiting for the database does not hold
     # up the others.
+
+    @app.get("/slots", response_model=FreeSlotsResponse)
+    def list_free_slots(date: Date) -> dict:
+        return {"date": date, "closed": not slots.slots_on(date), "free_slots": bookings.free_slots(engine, date)}
 
     @app.post("/bookings", status_code=201, response_model=BookingResponse)
     def book_a_slot(details: BookingRequest, response: Response, idempotency_key: IdempotencyKey = None) -> Booking:

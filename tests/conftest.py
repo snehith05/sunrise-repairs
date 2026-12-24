@@ -2,12 +2,25 @@
 
 import threading
 import time
+from datetime import datetime
 
 import httpx
 import pytest
 import uvicorn
 
+from app import slots
 from app.main import create_app
+
+
+@pytest.fixture(autouse=True)
+def set_time(monkeypatch):
+    """Tests run at a fixed time, so they pass on any day. A test can move the clock."""
+
+    def set_to(moment):
+        monkeypatch.setattr(slots, "now", lambda: datetime.fromisoformat(moment).replace(tzinfo=slots.PUNE))
+
+    set_to("2027-02-12T09:00")  # a Friday morning
+    return set_to
 
 
 @pytest.fixture
