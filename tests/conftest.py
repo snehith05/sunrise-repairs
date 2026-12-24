@@ -1,4 +1,4 @@
-"""Shared by all tests: the real API, running on a real port."""
+"""Shared by all tests: the real API, running on a real port, with an empty database."""
 
 import threading
 import time
@@ -11,9 +11,22 @@ from app.main import create_app
 
 
 @pytest.fixture
-def api():
-    """A running copy of the API, and a client that sends it real HTTP requests."""
-    server = uvicorn.Server(uvicorn.Config(create_app(), port=0, log_level="warning"))
+def app(tmp_path):
+    app = create_app(tmp_path / "test.db")
+    yield app
+    app.state.engine.dispose()
+
+
+@pytest.fixture
+def engine(app):
+    """The API's own database connections, for looking behind the scenes."""
+    return app.state.engine
+
+
+@pytest.fixture
+def api(app):
+    """A client that sends real HTTP requests to a running copy of the API."""
+    server = uvicorn.Server(uvicorn.Config(app, port=0, log_level="warning"))
     thread = threading.Thread(target=server.run)
     thread.start()
     while not server.started:
