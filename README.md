@@ -6,16 +6,18 @@ This is my Round 2 backend task for DoItForMe Inner Circle: a booking API for a 
 
 ## Run it
 
-You need Python 3.10 or newer. Nothing else.
+You need Python 3.10 or newer, and an internet connection the first time. On Ubuntu and Debian you may also need `sudo apt install python3-venv`.
 
 | | Windows | macOS and Linux |
 |---|---|---|
 | Run the API | `python run.py` | `python3 run.py` |
 | Run the tests | `python run.py test` | `python3 run.py test` |
 
-The first run takes about a minute, because it installs the packages into a private `.venv` folder. GitHub also runs the tests on Windows, Linux and macOS after every push ([results](https://github.com/snehith05/sunrise-repairs/actions)).
+The first run takes about a minute, because it installs the packages into a private `.venv` folder.
 
-When the API is running, open http://127.0.0.1:8000 to try it in the browser, or use the commands below. If port 8000 is busy, add `--port 8001`. Bookings are kept in `sunrise.db`. Delete that file to start with an empty diary.
+When the API is running, open http://127.0.0.1:8000 to try it in the browser (this page needs internet), or use the commands below. If port 8000 is busy, add `--port 8001`. Bookings are kept in `sunrise.db`. To start with an empty diary, stop the API and delete that file.
+
+**Where the tests have passed:** GitHub is set up to run them after every push, as six jobs: Windows, Linux and macOS, each with Python 3.10 and 3.14. All six passed for `5186082`, the last commit that changed the code ([results](https://github.com/snehith05/sunrise-repairs/actions/runs/51515441257)). Later commits only change this README. For one of those, `2683e39`, the macOS job with Python 3.14 never started on the first try, because GitHub had no free Mac. The other five passed ([all runs](https://github.com/snehith05/sunrise-repairs/actions)).
 
 ## The three actions
 
