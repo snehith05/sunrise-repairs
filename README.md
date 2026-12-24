@@ -13,7 +13,7 @@ You need Python 3.10 or newer. Nothing else.
 | Run the API | `python run.py` | `python3 run.py` |
 | Run the tests | `python run.py test` | `python3 run.py test` |
 
-The first run takes about a minute, because it installs the packages into a private `.venv` folder.
+The first run takes about a minute, because it installs the packages into a private `.venv` folder. GitHub also runs the tests on Windows, Linux and macOS after every push ([results](https://github.com/snehith05/sunrise-repairs/actions)).
 
 When the API is running, open http://127.0.0.1:8000 to try it in the browser, or use the commands below. If port 8000 is busy, add `--port 8001`. Bookings are kept in `sunrise.db`. Delete that file to start with an empty diary.
 
@@ -169,7 +169,6 @@ Every error has the same shape, and wrong values are named:
 - **Late repeats without a key.** If a repeat has no `Idempotency-Key` and arrives after the booking was cancelled, it books the slot again. With a key it does not.
 - **One server.** SQLite lets one request write at a time, which is plenty for one shop. Several servers would need a database such as PostgreSQL, which has the same kind of index.
 - **No limit on how many requests** one caller can send.
-- **Not tried on a Mac.** It was tested on Windows 11 and Ubuntu, with Python 3.10, 3.12, 3.14 and 3.15.
 
 ## Time and AI use
 
@@ -179,6 +178,6 @@ Every error has the same shape, and wrong values are named:
 
 - **Planning:** it reviewed my first plan, which had PostgreSQL, Redis and five tables, and tried out ideas in throwaway experiments. That led to this smaller design with SQLite and one table.
 - **Building:** it wrote the code, the tests and this README.
-- **Checking:** it ran the tests on the systems listed above, and put 16 bugs in on purpose to see whether the tests catch them. All of them were caught.
+- **Checking:** it ran the tests on Windows and Linux with Python 3.10, 3.12, 3.14 and 3.15, and put 16 bugs in on purpose to see whether the tests catch them. All of them were caught.
 
 TODO: what I did myself, and any other AI tool I used
