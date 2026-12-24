@@ -22,7 +22,7 @@ def slots_on(day: date) -> list[str]:
     """Every slot the shop offers on this day, booked or not."""
     if day.weekday() == SUNDAY:
         return []
-    return [f"{day}T{hour}:00" for hour in range(FIRST_VISIT, LAST_VISIT + 1)]
+    return [f"{day}T{hour:02}:00" for hour in range(FIRST_VISIT, LAST_VISIT + 1)]
 
 
 def has_started(slot: str) -> bool:
@@ -45,7 +45,8 @@ def problem_with_slot(slot: str) -> str | None:
     day = datetime.fromisoformat(slot).date()
     problem = problem_with_day(day)
     if problem is None and slot not in slots_on(day):
-        problem = "There is no slot at this time. Slots start every hour from 10:00 to 17:00, Monday to Saturday."
+        hours = f"every hour from {FIRST_VISIT}:00 to {LAST_VISIT}:00, Monday to Saturday"
+        problem = f"There is no slot at this time. Slots start {hours}."
     if problem is None and has_started(slot):
         problem = "This slot has already started."
     return problem
