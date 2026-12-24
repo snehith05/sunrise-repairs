@@ -172,10 +172,12 @@ Every error has the same shape, and wrong values are named:
 
 ## Time and AI use
 
-**Time:** TODO hours in total. I planned on 23 December, before starting the timer, and built it on 24 December in about 40 minutes with Claude Code.
+**Time spent:** TODO
 
-**AI:** I used Claude Code (Claude Opus 5.6) for most of this project. Before the timer started, it reviewed my first plan, which had PostgreSQL, Redis and five tables, and tried ideas in throwaway experiments. That led to this smaller design with SQLite and one table. Then it wrote the code, the tests and this README. It also ran the tests on Windows and Linux with Python 3.10, 3.12, 3.14 and 3.15, and put 16 bugs in on purpose to see whether the tests catch them. All of them were caught.
+**ChatGPT** helped me make the first plan before the timer started. That plan had PostgreSQL, Redis and five tables, and it already had the unique index that stops double booking. After the code was written, ChatGPT helped me review it and decide what to correct in this README.
 
-**My part:** I brought the first plan, asked for it to be challenged before any code was written, went ahead with the smaller design, and kept the work to the rules of the brief.
+**Claude Code (Claude Opus 5.6)** did most of the work. Before the timer started, it reviewed that plan and tried ideas in throwaway experiments, which led to this smaller design with SQLite and one table. Then it wrote the code, the tests and this README, ran the tests, and checked the finished project for mistakes.
+
+**My part:** I asked for the first plan to be challenged before any code was written, went ahead with the smaller design, kept the work to the rules of the brief, and decided what to correct after the review.
 
 **Other AI tools:** TODO
