@@ -1,0 +1,18 @@
+# Runs the same command as the README, on a clean machine of each kind.
+name: tests
+on: push
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.14"]
+    runs-on: ${{ matrix.system }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python run.py test
