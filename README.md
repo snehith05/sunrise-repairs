@@ -177,12 +177,12 @@ Every error in this table has the same shape, and wrong values are named:
 
 ## Time and AI use
 
-**Time spent:** TODO
+**Time spent:** approximately 5–6 hours
 
-**ChatGPT** helped me make the first plan before the timer started. That plan had PostgreSQL, Redis and five tables, and it already had the unique index that stops double booking. After the code was written, ChatGPT helped me review it and decide what to correct in this README. It also helped me prepare prompts and instructions for Claude Code, including the ones for those corrections.
+**ChatGPT** helped me make the first plan before the timer started, and I discussed the architecture with it. That plan had PostgreSQL, Redis and five tables, and it already had the unique index that stops double booking. After the code was written, ChatGPT helped me review the implementation and this README, and decide what to correct. It also helped me prepare prompts and instructions for Claude Code, including the ones for those corrections.
 
-**Claude Code (Claude Opus 5.6)** did most of the work. Before the timer started, it reviewed that plan and tried ideas in throwaway experiments, which led to this smaller design with SQLite and one table. Then it wrote the code, the tests and this README, ran the tests, and checked the finished project for mistakes.
+**Claude Code (Claude Opus 5.6)** did most of the work. Before the timer started, it reviewed that plan and tried other designs in throwaway experiments, which led to this smaller design with SQLite and one table. Then it wrote the code, the tests and this README, ran the tests, and reviewed the finished project.
 
-**My part:** I asked for the first plan to be challenged before any code was written, went ahead with the smaller design, kept the work to the rules of the brief, and decided what to correct after the review.
+**My part:** I directed the work, made the decisions and reviewed the output. I asked for the first plan to be challenged before any code was written, went ahead with the smaller design, kept the work to the rules of the brief, and decided the final scope and what to correct after the review.
 
-**Other AI tools:** TODO
+**Other AI tools:** none.
