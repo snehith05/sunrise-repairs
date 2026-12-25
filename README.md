@@ -2,7 +2,9 @@
 
 This is my Round 2 backend task for DoItForMe Inner Circle: a booking API for a made-up repair shop in Pune. You can list the free slots for a date, book one, and cancel it. A slot can't be sold twice, even when 20 requests for it arrive at the same moment.
 
-**Recording (2 to 3 minutes):** TODO: add the link
+**Recording (just under 3 minutes):** the API working, the 20-request test, and the code I am most sure about. GitHub starts the player muted, so please turn the sound on.
+
+https://github.com/user-attachments/assets/47c7398f-8767-4c7f-80dd-23531b6d18a0
 
 ## Run it
 
@@ -17,7 +19,7 @@ The first run takes about a minute, because it installs the packages into a priv
 
 When the API is running, open http://127.0.0.1:8000 to try it in the browser (this page needs internet), or use the commands below. If port 8000 is busy, add `--port 8001`. Bookings are kept in `sunrise.db`. To start with an empty diary, stop the API and delete that file.
 
-**Where the tests have passed:** GitHub is set up to run them after every push, as six jobs: Windows, Linux and macOS, each with Python 3.10 and 3.14. All six passed for `5186082`, the last commit that changed the code ([results](https://github.com/snehith05/sunrise-repairs/actions/runs/51515441257)). Later commits only change this README. For one of those, `2683e39`, the macOS job with Python 3.14 never started on the first try, because GitHub had no free Mac. The other five passed ([all runs](https://github.com/snehith05/sunrise-repairs/actions)).
+**Where the tests have passed:** GitHub is set up to run them after every push, as six jobs: Windows, Linux and macOS, each with Python 3.10 and 3.14. All six passed for `5186082`, the last commit that changed the code ([results](https://github.com/snehith05/sunrise-repairs/actions/runs/51515441257)). Later commits only change this README. For some of those, the macOS job with Python 3.14 never started on the first try, because GitHub had no free Mac. The other five jobs passed ([all runs](https://github.com/snehith05/sunrise-repairs/actions)).
 
 ## The three actions
 
@@ -181,7 +183,7 @@ Every error in this table has the same shape, and wrong values are named:
 
 **ChatGPT** helped me make the first plan before the timer started, and I discussed the architecture with it. That plan had PostgreSQL, Redis and five tables, and it already had the unique index that stops double booking. After the code was written, ChatGPT helped me review the implementation and this README, and decide what to correct. It also helped me prepare prompts and instructions for Claude Code, including the ones for those corrections.
 
-**Claude Code (Claude Opus 5.6)** did most of the work. Before the timer started, it reviewed that plan and tried other designs in throwaway experiments, which led to this smaller design with SQLite and one table. Then it wrote the code, the tests and this README, ran the tests, and reviewed the finished project.
+**Claude Code (Claude Opus 5.6)** did most of the work. Before the timer started, it reviewed that plan and tried other designs in throwaway experiments, which led to this smaller design with SQLite and one table. Then it wrote the code, the tests and this README, ran the tests, and reviewed the finished project. It also explained the code to me and helped me prepare and edit the recording.
 
 **My part:** I directed the work, made the decisions and reviewed the output. I asked for the first plan to be challenged before any code was written, went ahead with the smaller design, kept the work to the rules of the brief, and decided the final scope and what to correct after the review.
 
