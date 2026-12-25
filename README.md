@@ -179,7 +179,7 @@ Every error in this table has the same shape, and wrong values are named:
 
 ## Time and AI use
 
-**Time spent:** Approximately 5–6 hours
+**Time spent:** about 9–10 hours of work, spread over about 22 hours after I pressed Start, with breaks and a night's sleep in between.
 
 **ChatGPT** helped me make the first plan before the timer started, and I discussed the architecture with it. That plan had PostgreSQL, Redis and five tables, and it already had the unique index that stops double booking. After the code was written, ChatGPT helped me review the implementation and this README, and decide what to correct. It also helped me prepare prompts and instructions for Claude Code, including the ones for those corrections.
 
